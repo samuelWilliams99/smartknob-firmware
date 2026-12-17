@@ -1,4 +1,6 @@
 #include "onboarding_flow.h"
+
+// Coordinates onboarding screens and routes provisioning callbacks.
 #include <semaphore_guard.h>
 
 OnboardingFlow::OnboardingFlow(SemaphoreHandle_t mutex) : mutex_(mutex)

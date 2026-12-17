@@ -1,5 +1,7 @@
 #include "demo_apps.h"
 
+// Demo app collection used when the knob is in standalone/demo mode.
+
 DemoApps::DemoApps(SemaphoreHandle_t mutex) : HassApps(mutex)
 {
     HassApps::sync(cJSON_Parse(R"([{"app_slug": "climate","app_id": "climate.climate","friendly_name": "Climate","area": "Climate","menu_color": "#ffffff","entity_id": "climate"}, {"app_slug": "blinds","app_id": "blinds.blinds","friendly_name": "Blinds","area": "Blinds","menu_color": "#ffffff","entity_id": "blinds"},{"app_slug": "stopwatch","app_id": "light.ceiling1","friendly_name": "Ceiling1","area": "Kitchen1","menu_color": "#ffffff","entity_id": "stopwatch"},{"app_slug": "switch","app_id": "light.ceiling","friendly_name": "Ceiling","area": "Kitchen","menu_color": "#ffffff","entity_id": "ceiling_light_entity_id"},{"app_slug": "light_dimmer","app_id": "light.workbench","friendly_name": "Workbench","area": "Kitchen","menu_color": "#ffffff","entity_id": "workbench_light_entity_id"}])"));

@@ -1,5 +1,7 @@
 #pragma once
 
+// Wi-Fi task interface, connection state, shared event queue, and notifier.
+
 #if SK_WIFI
 
 #include <Arduino.h>

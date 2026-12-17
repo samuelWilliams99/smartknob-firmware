@@ -8,6 +8,8 @@ uint8_t ledsBrightness[NUM_LEDS];
 uint8_t FULL_BRIGHTNESS = 127;
 
 #include "led_ring_task.h"
+
+// LED-ring animation and synchronization task implementation.
 #include "../semaphore_guard.h"
 #include "../util.h"
 

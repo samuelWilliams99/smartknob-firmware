@@ -1,5 +1,7 @@
 #pragma once
 
+// LED-ring task interface for addressable-ring color and brightness updates.
+
 #if SK_LEDS
 
 #include "../task.h"

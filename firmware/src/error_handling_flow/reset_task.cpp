@@ -1,5 +1,7 @@
 #include "reset_task.h"
 
+// Reset and recovery-task implementation.
+
 #define RESET_BUTTON GPIO_NUM_0
 
 ResetTask::ResetTask(const uint8_t task_core, Configuration &configuration) : Task("ResetTask", 1024 * 8, 0, task_core), configuration_(configuration)

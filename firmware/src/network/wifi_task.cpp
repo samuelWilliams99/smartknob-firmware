@@ -1,5 +1,7 @@
 #if SK_WIFI
 #include "wifi_task.h"
+
+// Wi-Fi connection and event-task implementation.
 #include "../semaphore_guard.h"
 #include "../util.h"
 #include "cJSON.h"

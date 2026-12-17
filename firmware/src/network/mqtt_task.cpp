@@ -1,6 +1,8 @@
 #if SK_MQTT
 #include "mqtt_task.h"
 
+// MQTT connection, entity synchronization, and Home Assistant update task.
+
 static const char *MQTT_TAG = "MQTT";
 MqttTask::MqttTask(const uint8_t task_core) : Task{"mqtt", 1024 * 9, 1, task_core}
 {

@@ -1,5 +1,8 @@
 #include "app.h"
 
+// Shared behavior for concrete App subclasses: motor-notifier wiring,
+// navigation, LVGL screen setup, and motor configuration access.
+
 App::App(SemaphoreHandle_t mutex) : mutex_(mutex)
 {
     lv_obj_set_style_bg_color(screen, LV_COLOR_MAKE(0x00, 0x00, 0x00), 0);

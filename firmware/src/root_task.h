@@ -1,5 +1,9 @@
 #pragma once
 
+// Central application task declaration. RootTask owns cross-task queues,
+// serial commands, configuration updates, notifiers, and routing between
+// the motor, display, network, sensor, and reset subsystems.
+
 #include <Arduino.h>
 #include "configuration.h"
 #include "display_task.h"

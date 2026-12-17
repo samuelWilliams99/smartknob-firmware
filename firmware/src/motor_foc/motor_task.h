@@ -1,5 +1,8 @@
 #pragma once
 
+// MotorTask declarations for FOC control, encoder abstraction, calibration,
+// configuration updates, and knob-state listener queues.
+
 #include <Arduino.h>
 #include <SimpleFOC.h>
 #include <vector>

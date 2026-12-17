@@ -12,6 +12,9 @@
 #include "../motors/motor_config.h"
 #include "../util.h"
 
+// Closed-loop field-oriented motor control task. It performs calibration,
+// applies detent and endstop configurations, and publishes knob state.
+
 static const float DEAD_ZONE_DETENT_PERCENT = 0.2;
 static const float DEAD_ZONE_RAD = 1 * _PI / 180;
 

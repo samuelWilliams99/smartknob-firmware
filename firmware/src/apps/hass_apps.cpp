@@ -1,5 +1,7 @@
 #include "hass_apps.h"
 
+// Home Assistant app collection and MQTT-driven entity synchronization.
+
 HassApps::HassApps(SemaphoreHandle_t mutex) : Apps(mutex)
 {
     lv_obj_t *label = lv_label_create(waiting_for_hass);

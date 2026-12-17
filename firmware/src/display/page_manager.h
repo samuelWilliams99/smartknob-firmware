@@ -1,4 +1,6 @@
 #pragma once
+
+// Page-manager declarations for registering and changing LVGL application pages.
 #include <map>
 #include "lvgl.h"
 #include "semaphore_guard.h"

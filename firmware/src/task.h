@@ -15,6 +15,9 @@
 */
 #pragma once
 
+// FreeRTOS task base template. It provides begin/end plumbing and forwards
+// the task entry point to a derived class protected run() implementation.
+
 #include <Arduino.h>
 #include <logging.h>
 

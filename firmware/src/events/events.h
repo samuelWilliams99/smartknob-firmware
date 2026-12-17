@@ -1,5 +1,7 @@
 #pragma once
 
+// Shared event and application-state structures passed between tasks.
+
 #include <stdint.h>
 #include "./network/spotify/structs.h"
 

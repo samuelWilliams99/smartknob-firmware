@@ -15,6 +15,8 @@
 */
 #pragma once
 
+// RAII guard for taking and releasing a FreeRTOS mutex in a scoped block.
+
 #include <Arduino.h>
 
 class SemaphoreGuard {

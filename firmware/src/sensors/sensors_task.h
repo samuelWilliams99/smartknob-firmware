@@ -1,5 +1,8 @@
 #pragma once
 
+// SensorTask interface for strain calibration, weight measurement, and state
+// updates delivered to the root coordinator.
+
 #include "task.h"
 #include "app_config.h"
 #include <vector>

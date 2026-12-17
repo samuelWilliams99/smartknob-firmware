@@ -1,5 +1,8 @@
 #pragma once
 
+// Base application abstraction. Concrete knob apps derive from App and
+// implement UI rendering plus updates from knob, MQTT, and system state.
+
 #include <Arduino.h>
 #include <lvgl.h>
 

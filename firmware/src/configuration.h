@@ -1,5 +1,8 @@
 #pragma once
 
+// Configuration service declarations for persistent disk settings and shared
+// FreeRTOS event delivery across network and control tasks.
+
 #include <logging.h>
 #include <FFat.h>
 #include <PacketSerial.h>

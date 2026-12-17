@@ -1,5 +1,8 @@
 #pragma once
 
+// DisplayTask owns the LVGL device/page manager and exposed app and flow
+// objects while serving as a queue-based bridge from motor state.
+
 #if SK_DISPLAY
 
 #include "./display/lv_conf.h"

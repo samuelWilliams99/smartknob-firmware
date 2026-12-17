@@ -2,10 +2,15 @@
 #include "semaphore_guard.h"
 #include "util.h"
 
+// Central coordinator implementation. This task starts the UI/hardware
+// integration and translates remote commands, persisted configuration, and
+// shared-system events into updates for the motor and application state.
+
 QueueHandle_t trigger_motor_calibration_;
 uint8_t trigger_motor_calibration_event_;
 
-// this is global function because we don't have better design yet
+// Temporary global calibration trigger retained because legacy callback code
+// can queue the calibration request without a direct RootTask reference.
 void delete_me_TriggerMotorCalibration()
 {
     uint8_t trigger = 1;

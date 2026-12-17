@@ -1,5 +1,8 @@
 #pragma once
 
+// Application registry declarations: tracks the active app, the menu, and
+// all entities that can be selected by the Smart Knob.
+
 #include <map>
 
 #include "../app_config.h"

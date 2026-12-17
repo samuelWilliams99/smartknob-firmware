@@ -1,5 +1,7 @@
 #pragma once
 
+// Reset task interface for button/reset handling and recovery coordination.
+
 #include "task.h"
 #include "esp_ota_ops.h"
 #include "configuration.h"

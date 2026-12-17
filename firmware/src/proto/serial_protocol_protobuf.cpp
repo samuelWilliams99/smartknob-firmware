@@ -1,5 +1,7 @@
 #include "serial_protocol_protobuf.h"
 
+// Protobuf serial protocol implementation, including framing and callbacks.
+
 static SerialProtocolProtobuf *singleton_for_packet_serial = 0;
 
 SerialProtocolProtobuf::SerialProtocolProtobuf(Stream &stream) : SerialProtocol(stream)

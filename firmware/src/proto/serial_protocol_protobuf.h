@@ -1,5 +1,7 @@
 #pragma once
 
+// Protobuf serial protocol declarations and command/tag callback interfaces.
+
 #include <pb_encode.h>
 #include <pb_decode.h>
 

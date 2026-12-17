@@ -1,4 +1,6 @@
 #include "sensors_task.h"
+
+// Sensor sampling task implementation for pressure/strain and proximity inputs.
 #include "semaphore_guard.h"
 #include "util.h"
 

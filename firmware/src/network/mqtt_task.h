@@ -1,5 +1,7 @@
 #pragma once
 
+// MQTT task interface and app/entity synchronization queues.
+
 #if SK_MQTT
 
 #include <PubSubClient.h>

@@ -1,5 +1,9 @@
 #include <Arduino.h>
 
+// Firmware entry point. This file creates the shared configuration and task
+// objects, starts enabled subsystems, and then deletes the Arduino loop task
+// so that FreeRTOS tasks own all ongoing work.
+
 #include "configuration.h"
 #include "display_task.h"
 #include "error_handling_flow/reset_task.h"
@@ -92,6 +96,8 @@ RootTask root_task(0, &config, motor_task, display_task_p, wifi_task_p,
 
 void initTempSensor()
 {
+    // Configure the ESP32S3 internal temperature sensor with the default
+    // calibration range, then start continuous sensor sampling.
     temp_sensor_config_t temp_sensor = TSENS_CONFIG_DEFAULT();
     temp_sensor.dac_offset =
         TSENS_DAC_L2; // TSENS_DAC_L2 is default; L4(-40°C ~ 20°C), L2(-10°C ~
@@ -102,6 +108,9 @@ void initTempSensor()
 
 void setup()
 {
+    // setup() initializes all shared services and starts FreeRTOS tasks once.
+    // The Arduino loop task is deleted at the end because tasks below own
+    // the firmware's ongoing execution.
 
 #if ENABLE_LOGGING
     delay(100); // Delay to allow usb to connect before starting stream

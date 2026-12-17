@@ -1,5 +1,7 @@
 #if SK_DISPLAY
 #include "display_task.h"
+
+// FreeRTOS wrapper for LVGL rendering and display page ownership.
 #include "semaphore_guard.h"
 #include "util.h"
 #include "esp_heap_caps.h"

@@ -1,4 +1,6 @@
 #pragma once
+
+// Onboarding-flow declarations and notifier interfaces.
 #include <map>
 #include "semaphore_guard.h"
 #include "./display/page_manager.h"

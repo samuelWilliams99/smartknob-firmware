@@ -1,5 +1,9 @@
 #include "apps.h"
 
+// Runtime registry for Home Assistant and demo applications. Apps dispatches
+// knob/system updates to the active app and creates concrete app instances
+// from stored Home Assistant entity metadata.
+
 Apps::Apps(SemaphoreHandle_t mutex) : screen_mutex_(mutex)
 {
     app_mutex_ = xSemaphoreCreateMutex();

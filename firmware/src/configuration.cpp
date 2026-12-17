@@ -9,6 +9,9 @@
 
 #include "configuration.h"
 
+// Persistent configuration implementation. Loads and saves motor, Wi-Fi,
+// MQTT, Spotify, OS, and application settings from/on-board storage.
+
 Configuration::Configuration()
 {
     mutex_ = xSemaphoreCreateMutex();
