@@ -105,6 +105,16 @@ struct SpotifySetup
     bool os;
 };
 
+struct BatteryInfo
+{
+    uint8_t percentage;
+    int8_t delta;
+    // Negative when the corresponding estimate is unavailable.
+    int32_t seconds_until_empty;
+    int32_t seconds_until_full;
+    bool charging;
+};
+
 union WiFiEventBody
 {
     WiFiAPStarted wifi_ap_started;
@@ -123,6 +133,7 @@ union WiFiEventBody
     Error error;
     uint8_t calibration_step;
     SpotifySetup spotify_setup;
+    BatteryInfo battery_info;
 };
 
 // TODO, think events more careful, for example add SK_MQTT_CREDENTIALS_RECIEVED
@@ -190,7 +201,8 @@ enum EventType
     SK_NO_EVENT,
 
     SK_POWER_BUTTON_PRESSED,
-    SK_SHUTDOWN
+    SK_SHUTDOWN,
+    SK_BATTERY_STATE_CHANGED
 
 };
 

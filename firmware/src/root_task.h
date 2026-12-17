@@ -22,6 +22,7 @@
 #include "led_ring/led_ring_task.h"
 #include "sensors/sensors_task.h"
 #include "error_handling_flow/reset_task.h"
+#include "power_task.h"
 
 #include "notify/motor_notifier/motor_notifier.h"
 #include "notify/os_config_notifier/os_config_notifier.h"
@@ -36,7 +37,7 @@ class RootTask : public Task<RootTask>
     friend class Task<RootTask>; // Allow base Task to invoke protected run()
 
 public:
-    RootTask(const uint8_t task_core, Configuration *configuration, MotorTask &motor_task, DisplayTask *display_task, WifiTask *wifi_task, MqttTask *mqtt_task, SpotifyTask *spotify_task, LedRingTask *led_ring_task, SensorsTask *sensors_task, ResetTask *reset_task, FreeRTOSAdapter *free_rtos_adapter, SerialProtocolPlaintext *serial_protocol_plaintext, SerialProtocolProtobuf *serial_protocol_protobuf);
+    RootTask(const uint8_t task_core, Configuration *configuration, MotorTask &motor_task, DisplayTask *display_task, WifiTask *wifi_task, MqttTask *mqtt_task, SpotifyTask *spotify_task, LedRingTask *led_ring_task, SensorsTask *sensors_task, ResetTask *reset_task, PowerTask *power_task, FreeRTOSAdapter *free_rtos_adapter, SerialProtocolPlaintext *serial_protocol_plaintext, SerialProtocolProtobuf *serial_protocol_protobuf);
     virtual ~RootTask();
     void loadConfiguration();
 
@@ -60,6 +61,7 @@ private:
     LedRingTask *led_ring_task_;
     SensorsTask *sensors_task_;
     ResetTask *reset_task_;
+    PowerTask *power_task_;
 
     FreeRTOSAdapter *free_rtos_adapter_;
 
@@ -87,6 +89,7 @@ private:
     uint8_t press_count_ = 1;
 
     uint16_t brightness = UINT16_MAX;
+    BatteryInfo latest_battery_info_ = {50, 0, -1, -1, false};
 
     uint8_t last_strain_pressed_played_ = VIRTUAL_BUTTON_IDLE;
 

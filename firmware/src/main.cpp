@@ -7,6 +7,8 @@
 #include "configuration.h"
 #include "display_task.h"
 #include "error_handling_flow/reset_task.h"
+#include "fuel_gauge_task.h"
+#include "i2c_bus.h"
 #include "led_ring/led_ring_task.h"
 #include "motor_foc/motor_task.h"
 #include "network/mqtt_task.h"
@@ -91,10 +93,13 @@ static ResetTask reset_task(1, config);
 static ResetTask *reset_task_p = &reset_task;
 
 static PowerTask power_task(0);
+#if SK_FUEL_GAUGE
+static FuelGaugeTask fuel_gauge_task(1);
+#endif
 
 RootTask root_task(0, &config, motor_task, display_task_p, wifi_task_p,
                    mqtt_task_p, spotify_task_p, led_ring_task_p, sensors_task_p,
-                   reset_task_p, adapter_p, serial_protocol_p,
+                   reset_task_p, &power_task, adapter_p, serial_protocol_p,
                    serial_protocol_protobuf_p);
 
 void initTempSensor()
@@ -114,8 +119,12 @@ void setup()
     // Keep boost power enabled as early as possible during startup.
 #if SK_WIFI
     power_task.setSharedEventsQueue(wifi_task.getWiFiEventsQueue());
+#if SK_FUEL_GAUGE
+    fuel_gauge_task.setSharedEventsQueue(wifi_task.getWiFiEventsQueue());
+#endif
 #endif
     power_task.begin();
+    initializeI2CBus(PIN_SDA, PIN_SCL, 400000);
 
     // setup() initializes all shared services and starts FreeRTOS tasks once.
     // The Arduino loop task is deleted at the end because tasks below own
@@ -195,6 +204,9 @@ void setup()
 
     sensors_task_p->addStateListener(root_task.getSensorsStateQueue());
     sensors_task_p->begin();
+#if SK_FUEL_GAUGE
+    fuel_gauge_task.begin();
+#endif
 
     reset_task_p->begin();
 

@@ -23,6 +23,7 @@ flowchart TD
     Display["DisplayTask<br/>LVGL + page manager"]
     Network["Network tasks<br/>Wi-Fi · MQTT · Spotify"]
     Sensors["SensorsTask"]
+    FuelGauge["FuelGaugeTask<br/>BQ27427"]
     LEDs["LedRingTask"]
     Reset["ResetTask"]
     Power["PowerTask<br/>boost + power button"]
@@ -35,6 +36,7 @@ flowchart TD
     Setup --> Display
     Setup --> Network
     Setup --> Sensors
+    Setup --> FuelGauge
     Setup --> LEDs
     Setup --> Reset
     Setup --> Power
@@ -43,6 +45,7 @@ flowchart TD
     Root -- "app state queue" --> Display
     Network -- "connectivity / app-sync queues" --> Root
     Sensors -- "sensor-state queue" --> Root
+    FuelGauge -- "battery state + percentage delta events" --> Events
     Network -. "Wi-Fi, MQTT, Spotify events" .-> Events
     Sensors -. "sensor events" .-> Events
     Reset -. "reset events" .-> Events
@@ -92,6 +95,8 @@ FreeRTOS task and invoking a derived protected `run()` method on the task core.
 | `firmware/src/display/` | LVGL hardware driver, page manager, display configuration, and LVGL page implementations. |
 | `firmware/src/error_handling_flow/` | Recovery/reset UI and reset-task coordination. |
 | `firmware/src/events/` | Shared application and MQTT/system event structures. |
+| `firmware/src/fuel_gauge_task.*` | BQ27427 sampling for state of charge, charging current, and estimated time remaining. |
+| `firmware/src/i2c_bus.*` | Shared I²C initialization and transaction mutex for the ambient/proximity sensors and fuel gauge. |
 | `firmware/src/led_ring/` | Addressable LED-ring task, visual-state effects, and the timed priority battery-level display. |
 | `firmware/src/motor_foc/` | SimpleFOC motor task, calibration, encoder selection, and haptic/torque control. |
 | `firmware/src/motors/` | Motor-specific pins, electrical constants, and motor profiles. |
@@ -145,6 +150,13 @@ for:
 
 The persistent storage format should be treated as device state: make changes
 backward-compatible and update load/save behavior together.
+
+`FuelGaugeTask` samples the BQ27427 on the shared I²C bus. Battery events carry
+the current percentage, a signed one-point delta (zero for periodic status
+updates), charging state, and estimated seconds to empty or full (`-1` when
+that estimate is unavailable). `RootTask` shows the battery ring at 10% while
+discharging, flashes it at 5%, and requests the standard power-task shutdown
+sequence at 1% or below.
 
 ## Build-time configuration
 

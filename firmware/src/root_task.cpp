@@ -27,7 +27,9 @@ RootTask::RootTask(
     SpotifyTask *spotify_task,
     LedRingTask *led_ring_task,
     SensorsTask *sensors_task,
-    ResetTask *reset_task, FreeRTOSAdapter *free_rtos_adapter, SerialProtocolPlaintext *serial_protocol_plaintext, SerialProtocolProtobuf *serial_protocol_protobuf) : Task("RootTask", 1024 * 18, ESP_TASK_MAIN_PRIO, task_core),
+    ResetTask *reset_task,
+    PowerTask *power_task,
+    FreeRTOSAdapter *free_rtos_adapter, SerialProtocolPlaintext *serial_protocol_plaintext, SerialProtocolProtobuf *serial_protocol_protobuf) : Task("RootTask", 1024 * 18, ESP_TASK_MAIN_PRIO, task_core),
                                                                                                                                                                        configuration_(configuration),
                                                                                                                                                                        motor_task_(motor_task),
                                                                                                                                                                        display_task_(display_task),
@@ -37,6 +39,7 @@ RootTask::RootTask(
                                                                                                                                                                        led_ring_task_(led_ring_task),
                                                                                                                                                                        sensors_task_(sensors_task),
                                                                                                                                                                        reset_task_(reset_task),
+                                                                                                                                                                       power_task_(power_task),
                                                                                                                                                                        free_rtos_adapter_(free_rtos_adapter),
                                                                                                                                                                        serial_protocol_plaintext_(serial_protocol_plaintext),
                                                                                                                                                                        serial_protocol_protobuf_(serial_protocol_protobuf)
@@ -261,21 +264,25 @@ void RootTask::run()
 #if SK_WIFI
         if (xQueueReceive(shared_events_queue, &wifi_event, 0) == pdTRUE)
         {
-            switch (configuration_->getOSConfiguration()->mode)
+            // Screen waking logic
+            if (wifi_event.type != SK_BATTERY_STATE_CHANGED)
             {
-            case ONBOARDING:
-                display_task_->getOnboardingFlow()->handleEvent(wifi_event);
-                app_state.screen_state.awake_until = millis() + 10000; // If in onboarding mode always stay awake.
-                app_state.screen_state.has_been_engaged = true;
-                break;
-            case DEMO:
-                // display_task_->getDemoApps()->handleEvent(wifi_event);
-                break;
-            case HASS:
-                // display_task_->getHassApps()->handleEvent(wifi_event);
-                break;
-            default:
-                break;
+                switch (configuration_->getOSConfiguration()->mode)
+                {
+                case ONBOARDING:
+                    display_task_->getOnboardingFlow()->handleEvent(wifi_event);
+                    app_state.screen_state.awake_until = millis() + 10000; // If in onboarding mode always stay awake.
+                    app_state.screen_state.has_been_engaged = true;
+                    break;
+                case DEMO:
+                    // display_task_->getDemoApps()->handleEvent(wifi_event);
+                    break;
+                case HASS:
+                    // display_task_->getHassApps()->handleEvent(wifi_event);
+                    break;
+                default:
+                    break;
+                }
             }
 
             switch (wifi_event.type)
@@ -291,10 +298,40 @@ void RootTask::run()
 #if SK_LEDS
                 if (led_ring_task_ != nullptr)
                 {
-                    led_ring_task_->showBatteryLevel(50, 1000);
+                    led_ring_task_->showBatteryLevel(
+                        latest_battery_info_.percentage, 1000);
                 }
 #endif
                 break;
+            case SK_BATTERY_STATE_CHANGED:
+            {
+                const BatteryInfo &battery_info = wifi_event.body.battery_info;
+                latest_battery_info_ = battery_info;
+
+                if (battery_info.percentage <= 1)
+                {
+                    if (power_task_ != nullptr)
+                    {
+                        power_task_->requestShutdown();
+                    }
+                    else
+                    {
+                        LOGE("Cannot shut down at low battery: PowerTask is unavailable");
+                    }
+                }
+                else if (battery_info.delta < 0)
+                {
+#if SK_LEDS
+                    if (led_ring_task_ != nullptr &&
+                        (battery_info.percentage == 10 || battery_info.percentage == 5))
+                    {
+                        led_ring_task_->showBatteryLevel(
+                            battery_info.percentage, 1000, battery_info.percentage == 5);
+                    }
+#endif
+                }
+                break;
+            }
             case SK_SHUTDOWN:
                 LOGI("Shutdown requested");
                 break;

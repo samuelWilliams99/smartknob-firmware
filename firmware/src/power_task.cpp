@@ -30,6 +30,11 @@ void PowerTask::run()
 
     while (true)
     {
+        if (ulTaskNotifyTake(pdTRUE, 0) > 0)
+        {
+            performShutdown();
+        }
+
         const uint32_t now = millis();
         const bool current_raw_pressed = gpio_get_level(POWER_BUTTON_PIN) == 0;
 
@@ -60,10 +65,7 @@ void PowerTask::run()
         if (button_pressed && raw_pressed &&
             now - button_pressed_at >= SHUTDOWN_HOLD_MS)
         {
-            publishEvent(SK_SHUTDOWN);
-            vTaskDelay(pdMS_TO_TICKS(SHUTDOWN_GRACE_MS));
-            gpio_set_level(POWER_ENABLE_PIN, 0);
-            vTaskDelete(nullptr);
+            performShutdown();
         }
 
         vTaskDelay(pdMS_TO_TICKS(10));
@@ -73,6 +75,29 @@ void PowerTask::run()
 void PowerTask::setSharedEventsQueue(QueueHandle_t shared_events_queue)
 {
     shared_events_queue_ = shared_events_queue;
+}
+
+void PowerTask::requestShutdown()
+{
+    TaskHandle_t task_handle = getHandle();
+    if (task_handle == nullptr)
+    {
+        LOGE("Cannot request shutdown before PowerTask starts");
+        return;
+    }
+
+    if (xTaskNotifyGive(task_handle) != pdPASS)
+    {
+        LOGE("Failed to notify PowerTask of shutdown request");
+    }
+}
+
+void PowerTask::performShutdown()
+{
+    publishEvent(SK_SHUTDOWN);
+    vTaskDelay(pdMS_TO_TICKS(SHUTDOWN_GRACE_MS));
+    gpio_set_level(POWER_ENABLE_PIN, 0);
+    vTaskDelete(nullptr);
 }
 
 void PowerTask::publishEvent(EventType type)
@@ -86,7 +111,8 @@ void PowerTask::publishEvent(EventType type)
     WiFiEvent event = {};
     event.type = type;
     event.sent_at = millis();
-    if (xQueueSendToBack(shared_events_queue_, &event, 0) != pdTRUE)
+    const TickType_t wait_time = type == SK_SHUTDOWN ? portMAX_DELAY : 0;
+    if (xQueueSendToBack(shared_events_queue_, &event, wait_time) != pdTRUE)
     {
         LOGW("Power event queue is full; event %d was dropped", type);
     }

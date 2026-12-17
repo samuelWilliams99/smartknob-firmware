@@ -353,15 +353,26 @@ void LedRingTask::run()
     unsigned long last_log_ms = millis();
 
     bool battery_display_was_active = false;
+    uint32_t last_battery_flash_ms = 0;
+    bool battery_flash_on = true;
     while (1)
     {
         uint8_t battery_percentage = 0;
         bool render_battery = false;
-        if (batteryOverrideActive(&battery_percentage, &render_battery))
+        bool battery_flash = false;
+        if (batteryOverrideActive(&battery_percentage, &render_battery, &battery_flash))
         {
             if (render_battery)
             {
                 renderBatteryLevel(battery_percentage);
+                battery_flash_on = true;
+                last_battery_flash_ms = millis();
+            }
+            else if (battery_flash && millis() - last_battery_flash_ms >= 250)
+            {
+                battery_flash_on = !battery_flash_on;
+                last_battery_flash_ms = millis();
+                renderBatteryLevel(battery_percentage, battery_flash_on);
             }
             battery_display_was_active = true;
             delay(1);
@@ -447,10 +458,11 @@ void LedRingTask::setEffect(EffectSettings effect_settings)
     xQueueSend(render_effect_queue_, &effect_settings, 0); // portMAX_DELAY
 }
 
-void LedRingTask::showBatteryLevel(uint8_t percentage, uint32_t duration_ms)
+void LedRingTask::showBatteryLevel(uint8_t percentage, uint32_t duration_ms, bool flash)
 {
     SemaphoreGuard lock(mutex_);
     battery_percentage_ = percentage > 100 ? 100 : percentage;
+    battery_flash_ = flash;
     battery_override_started_at_ = millis();
     battery_override_duration_ms_ = duration_ms;
     battery_override_active_ = true;
@@ -458,7 +470,8 @@ void LedRingTask::showBatteryLevel(uint8_t percentage, uint32_t duration_ms)
     xQueueReset(render_effect_queue_);
 }
 
-bool LedRingTask::batteryOverrideActive(uint8_t *percentage, bool *render_pending)
+bool LedRingTask::batteryOverrideActive(
+    uint8_t *percentage, bool *render_pending, bool *flash)
 {
     SemaphoreGuard lock(mutex_);
     if (!battery_override_active_)
@@ -482,10 +495,14 @@ bool LedRingTask::batteryOverrideActive(uint8_t *percentage, bool *render_pendin
         *render_pending = battery_render_pending_;
         battery_render_pending_ = false;
     }
+    if (flash != nullptr)
+    {
+        *flash = battery_flash_;
+    }
     return true;
 }
 
-void LedRingTask::renderBatteryLevel(uint8_t percentage)
+void LedRingTask::renderBatteryLevel(uint8_t percentage, bool visible)
 {
     const uint8_t lit_led_count = (percentage * NUM_LEDS) / 100;
     const uint8_t hue = (percentage * 96) / 100;
@@ -493,8 +510,9 @@ void LedRingTask::renderBatteryLevel(uint8_t percentage)
 
     for (uint8_t i = 0; i < NUM_LEDS; i++)
     {
-        leds[i] = i < lit_led_count ? battery_color : CRGB::Black;
-        ledsBrightness[i] = i < lit_led_count ? FULL_BRIGHTNESS : 0;
+        const bool led_is_lit = visible && i < lit_led_count;
+        leds[i] = led_is_lit ? battery_color : CRGB::Black;
+        ledsBrightness[i] = led_is_lit ? FULL_BRIGHTNESS : 0;
     }
     FastLED.show();
 }

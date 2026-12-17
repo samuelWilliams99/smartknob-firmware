@@ -47,7 +47,7 @@ public:
     LedRingTask(const uint8_t task_core);
     ~LedRingTask();
     void setEffect(EffectSettings effect_settings);
-    void showBatteryLevel(uint8_t percentage, uint32_t duration_ms);
+    void showBatteryLevel(uint8_t percentage, uint32_t duration_ms, bool flash = false);
 
 protected:
     void
@@ -68,12 +68,13 @@ private:
     bool battery_override_active_ = false;
     bool battery_render_pending_ = false;
     bool force_next_effect_render_ = false;
+    bool battery_flash_ = false;
     uint8_t battery_percentage_ = 0;
     uint32_t battery_override_started_at_ = 0;
     uint32_t battery_override_duration_ms_ = 0;
 
-    bool batteryOverrideActive(uint8_t *percentage = nullptr, bool *render_pending = nullptr);
-    void renderBatteryLevel(uint8_t percentage);
+    bool batteryOverrideActive(uint8_t *percentage = nullptr, bool *render_pending = nullptr, bool *flash = nullptr);
+    void renderBatteryLevel(uint8_t percentage, bool visible = true);
     void renderEffectSnake();
     void renderEffectStaticColor();
     void renderEffectLightHouse();

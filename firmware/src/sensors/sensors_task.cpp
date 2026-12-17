@@ -3,6 +3,7 @@
 // Sensor sampling task implementation for pressure/strain and proximity inputs.
 #include "semaphore_guard.h"
 #include "util.h"
+#include "i2c_bus.h"
 
 // todo: think on thise compilation flags
 
@@ -30,11 +31,6 @@ SensorsTask::~SensorsTask()
 
 void SensorsTask::run()
 {
-
-    Wire.begin(PIN_SDA, PIN_SCL);
-    // TODO make this configurable
-    Wire.setClock(400000);
-
     Adafruit_VL53L0X lox = Adafruit_VL53L0X();
 
 #if SK_STRAIN
@@ -72,28 +68,46 @@ void SensorsTask::run()
     float lux_avg;
     float lux = 0.0;
 
-    if (veml.begin())
+    bool veml_started;
     {
-        veml.setGain(VEML7700_GAIN_2);
-        veml.setIntegrationTime(VEML7700_IT_400MS);
+        SemaphoreGuard lock(i2c_bus_mutex);
+        veml_started = veml.begin();
+        if (veml_started)
+        {
+            veml.setGain(VEML7700_GAIN_2);
+            veml.setIntegrationTime(VEML7700_IT_400MS);
+        }
     }
-    else
+
+    if (!veml_started)
     {
         LOGE("Failed to boot VEML7700");
     }
 
     delay(1000); // Wait for VEML7700 to boot 500ms seems to not be enough...
-    lux = veml.readLux();
+    {
+        SemaphoreGuard lock(i2c_bus_mutex);
+        lux = veml.readLux();
+    }
     MovingAverage lux_filter(10);
     for (uint8_t i = 0; i < 10; i++)
     {
         lux_filter.addSample(lux);
     }
 #endif
-    if (lox.begin())
+    VL53L0X_RangingMeasurementData_t measure;
+    bool lox_started;
     {
-        VL53L0X_RangingMeasurementData_t measure;
-        lox.rangingTest(&measure, false);
+        SemaphoreGuard lock(i2c_bus_mutex);
+        lox_started = lox.begin();
+        if (lox_started)
+        {
+            lox.rangingTest(&measure, false);
+        }
+    }
+
+    if (lox_started)
+    {
         LOGV(LOG_LEVEL_DEBUG, "Proximity range %d, distance %dmm", measure.RangeStatus, measure.RangeMilliMeter);
     }
     else
@@ -101,8 +115,10 @@ void SensorsTask::run()
         LOGE("Failed to boot VL53L0X");
     }
 
-    VL53L0X_RangingMeasurementData_t measure;
-    lox.rangingTest(&measure, false);
+    {
+        SemaphoreGuard lock(i2c_bus_mutex);
+        lox.rangingTest(&measure, false);
+    }
     unsigned long last_proximity_check_ms = 0;
     unsigned long last_strain_check_ms = 0;
     unsigned long last_tare_ms = 0;
@@ -155,7 +171,10 @@ void SensorsTask::run()
         if (millis() - last_proximity_check_ms > 1000 / proximity_poling_rate_hz)
         {
 
-            lox.rangingTest(&measure, false);
+            {
+                SemaphoreGuard lock(i2c_bus_mutex);
+                lox.rangingTest(&measure, false);
+            }
 
             sensors_state.proximity.RangeMilliMeter = measure.RangeMilliMeter - PROXIMITY_SENSOR_OFFSET_MM;
             sensors_state.proximity.RangeStatus = measure.RangeStatus;
@@ -315,7 +334,10 @@ void SensorsTask::run()
         if (millis() - last_illumination_check_ms > 1000 / illumination_poling_rate_hz)
         {
 
-            lux = veml.readLux();
+            {
+                SemaphoreGuard lock(i2c_bus_mutex);
+                lux = veml.readLux();
+            }
 
             lux_avg = lux_filter.addSample(lux);
 

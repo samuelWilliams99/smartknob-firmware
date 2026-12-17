@@ -11,12 +11,14 @@ public:
     explicit PowerTask(const uint8_t task_core);
 
     void setSharedEventsQueue(QueueHandle_t shared_events_queue);
+    void requestShutdown();
 
 protected:
     void run();
 
 private:
     void publishEvent(EventType type);
+    void performShutdown();
 
     QueueHandle_t shared_events_queue_ = nullptr;
 };
