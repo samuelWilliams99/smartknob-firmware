@@ -288,6 +288,12 @@ void RootTask::run()
                 break;
             case SK_POWER_BUTTON_PRESSED:
                 LOGI("Power button pressed");
+#if SK_LEDS
+                if (led_ring_task_ != nullptr)
+                {
+                    led_ring_task_->showBatteryLevel(50, 1000);
+                }
+#endif
                 break;
             case SK_SHUTDOWN:
                 LOGI("Shutdown requested");

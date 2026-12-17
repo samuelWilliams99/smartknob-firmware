@@ -67,6 +67,11 @@ void LedRingTask::renderTrailEffect()
     FastLED.clear();
     while (1)
     {
+        if (batteryOverrideActive())
+        {
+            return;
+        }
+
         for (int i = 0; i < NUM_LEDS; i++)
         {
             // Set the current LED to full color with changing hue
@@ -106,6 +111,11 @@ void LedRingTask::renderEffectLightHouse()
     bool exitCriteriaMet = false;    // This becomes true when all the LEDs are at minimum brightness.
     while (exitCriteriaMet == false) // Decrease brightness until it reaches zero level
     {
+        if (batteryOverrideActive())
+        {
+            return;
+        }
+
         exitCriteriaMet = true;
         if (millis() - last_updated_ms > 10)
         {
@@ -191,6 +201,11 @@ void LedRingTask::renderFadeInEffect()
     bool exitCriteriaMet = false;    // this is true when all the leds are at full brightness.
     while (exitCriteriaMet == false) // Increase brightness until it reaches full level
     {
+        if (batteryOverrideActive())
+        {
+            return;
+        }
+
         exitCriteriaMet = true;
         // Scale RGB values by current brightness level to achieve the fade-in effect
         for (uint8_t i = 0; i < NUM_LEDS; i++)
@@ -221,6 +236,11 @@ void LedRingTask::renderFadeOutEffect()
     bool exitCriteriaMet = false;    // This becomes true when all the LEDs are at minimum brightness.
     while (exitCriteriaMet == false) // Decrease brightness until it reaches zero level
     {
+        if (batteryOverrideActive())
+        {
+            return;
+        }
+
         exitCriteriaMet = true;
         // Scale RGB values by current brightness level to achieve the fade-out effect
         for (uint8_t i = 0; i < NUM_LEDS; i++)
@@ -248,6 +268,11 @@ void LedRingTask::renderToBrightness()
     bool exitCriteriaMet = false;    // This becomes true when all the LEDs are at minimum brightness.
     while (exitCriteriaMet == false) // Decrease brightness until it reaches zero level
     {
+        if (batteryOverrideActive())
+        {
+            return;
+        }
+
         if (millis() - last_updated_ms > 10)
         {
             exitCriteriaMet = true;
@@ -327,8 +352,26 @@ void LedRingTask::run()
 
     unsigned long last_log_ms = millis();
 
+    bool battery_display_was_active = false;
     while (1)
     {
+        uint8_t battery_percentage = 0;
+        bool render_battery = false;
+        if (batteryOverrideActive(&battery_percentage, &render_battery))
+        {
+            if (render_battery)
+            {
+                renderBatteryLevel(battery_percentage);
+            }
+            battery_display_was_active = true;
+            delay(1);
+            continue;
+        }
+        if (battery_display_was_active)
+        {
+            force_next_effect_render_ = true;
+            battery_display_was_active = false;
+        }
 
         // Attempt to receive an item from the render_effect_queue_ without blocking.
         // - render_effect_queue_ is the queue handle from which we're trying to receive an item.
@@ -338,7 +381,7 @@ void LedRingTask::run()
         // This is useful for checking the queue and responding to events without delaying program execution.
         if (xQueueReceive(render_effect_queue_, &effect_settings, 0) == pdTRUE)
         {
-            if (effect_settings.effect_type == old_effect_settings.effect_type) // PREVENTS LED FLICKERING (only render new effects)
+            if (!force_next_effect_render_ && effect_settings.effect_type == old_effect_settings.effect_type) // PREVENTS LED FLICKERING (only render new effects)
             {
                 if (effect_settings.effect_type == EffectType::TO_BRIGHTNESS && effect_settings.effect_brightness == old_effect_settings.effect_brightness)
                 {
@@ -347,6 +390,7 @@ void LedRingTask::run()
                 }
             }
 
+            force_next_effect_render_ = false;
             old_effect_settings = effect_settings;
 
             switch (effect_settings.effect_type)
@@ -393,8 +437,66 @@ void LedRingTask::run()
 
 void LedRingTask::setEffect(EffectSettings effect_settings)
 {
-    // TODO: make it async and safe with a queue
+    SemaphoreGuard lock(mutex_);
+    if (battery_override_active_ &&
+        millis() - battery_override_started_at_ < battery_override_duration_ms_)
+    {
+        return;
+    }
+
     xQueueSend(render_effect_queue_, &effect_settings, 0); // portMAX_DELAY
+}
+
+void LedRingTask::showBatteryLevel(uint8_t percentage, uint32_t duration_ms)
+{
+    SemaphoreGuard lock(mutex_);
+    battery_percentage_ = percentage > 100 ? 100 : percentage;
+    battery_override_started_at_ = millis();
+    battery_override_duration_ms_ = duration_ms;
+    battery_override_active_ = true;
+    battery_render_pending_ = true;
+    xQueueReset(render_effect_queue_);
+}
+
+bool LedRingTask::batteryOverrideActive(uint8_t *percentage, bool *render_pending)
+{
+    SemaphoreGuard lock(mutex_);
+    if (!battery_override_active_)
+    {
+        return false;
+    }
+
+    if (millis() - battery_override_started_at_ >= battery_override_duration_ms_)
+    {
+        battery_override_active_ = false;
+        battery_render_pending_ = false;
+        return false;
+    }
+
+    if (percentage != nullptr)
+    {
+        *percentage = battery_percentage_;
+    }
+    if (render_pending != nullptr)
+    {
+        *render_pending = battery_render_pending_;
+        battery_render_pending_ = false;
+    }
+    return true;
+}
+
+void LedRingTask::renderBatteryLevel(uint8_t percentage)
+{
+    const uint8_t lit_led_count = (percentage * NUM_LEDS) / 100;
+    const uint8_t hue = (percentage * 96) / 100;
+    const CRGB battery_color = CHSV(hue, 255, 255);
+
+    for (uint8_t i = 0; i < NUM_LEDS; i++)
+    {
+        leds[i] = i < lit_led_count ? battery_color : CRGB::Black;
+        ledsBrightness[i] = i < lit_led_count ? FULL_BRIGHTNESS : 0;
+    }
+    FastLED.show();
 }
 
 #endif

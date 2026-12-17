@@ -92,7 +92,7 @@ FreeRTOS task and invoking a derived protected `run()` method on the task core.
 | `firmware/src/display/` | LVGL hardware driver, page manager, display configuration, and LVGL page implementations. |
 | `firmware/src/error_handling_flow/` | Recovery/reset UI and reset-task coordination. |
 | `firmware/src/events/` | Shared application and MQTT/system event structures. |
-| `firmware/src/led_ring/` | Addressable LED-ring task and visual-state effects. |
+| `firmware/src/led_ring/` | Addressable LED-ring task, visual-state effects, and the timed priority battery-level display. |
 | `firmware/src/motor_foc/` | SimpleFOC motor task, calibration, encoder selection, and haptic/torque control. |
 | `firmware/src/motors/` | Motor-specific pins, electrical constants, and motor profiles. |
 | `firmware/src/navigation/` | Navigation event definitions shared by pages and apps. |
