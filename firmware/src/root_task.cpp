@@ -1,4 +1,6 @@
 #include "root_task.h"
+
+#include "apps/app.h"
 #include "semaphore_guard.h"
 #include "util.h"
 
@@ -250,6 +252,9 @@ void RootTask::run()
 
     AppState app_state = {};
     app_state.shared_events_queue = shared_events_queue;
+#if SK_LEDS
+    bool battery_app_was_active = false;
+#endif
 
     LOGE("BEFORE WHILE LOOP IN ROOT TASK MAX FREE HEAP ALLOC BLOCK: %d", ESP.getMaxAllocHeap());
 
@@ -307,6 +312,30 @@ void RootTask::run()
             {
                 const BatteryInfo &battery_info = wifi_event.body.battery_info;
                 latest_battery_info_ = battery_info;
+                has_battery_info_ = true;
+
+                switch (configuration_->getOSConfiguration()->mode)
+                {
+                case DEMO:
+                    display_task_->getDemoApps()->updateBatteryInfo(
+                        latest_battery_info_, has_battery_info_);
+                    break;
+                case HASS:
+                    display_task_->getHassApps()->updateBatteryInfo(
+                        latest_battery_info_, has_battery_info_);
+                    break;
+                default:
+                    break;
+                }
+
+#if SK_LEDS
+                if (led_ring_task_ != nullptr &&
+                    strcmp(app_state.motor_state.config.id, APP_SLUG_BATTERY) == 0)
+                {
+                    led_ring_task_->showBatteryLevel(
+                        battery_info.percentage, 1500);
+                }
+#endif
 
                 if (battery_info.percentage <= 1)
                 {
@@ -585,6 +614,19 @@ void RootTask::run()
             default:
                 break;
             }
+
+#if SK_LEDS
+            const bool battery_app_active =
+                (app_state.os_mode_state == DEMO || app_state.os_mode_state == HASS) &&
+                strcmp(latest_state_.config.id, APP_SLUG_BATTERY) == 0;
+            if (battery_app_active && !battery_app_was_active &&
+                has_battery_info_ && led_ring_task_ != nullptr)
+            {
+                led_ring_task_->showBatteryLevel(
+                    latest_battery_info_.percentage, 1500);
+            }
+            battery_app_was_active = battery_app_active;
+#endif
 
 #if SK_ALS
             if (settings_.screen.dim)

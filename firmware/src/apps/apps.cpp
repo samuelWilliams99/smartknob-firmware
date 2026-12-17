@@ -40,6 +40,17 @@ EntityStateUpdate Apps::update(AppState state)
     return new_state_update;
 }
 
+void Apps::updateBatteryInfo(const BatteryInfo &battery_info, bool available)
+{
+    SemaphoreGuard lock(app_mutex_);
+    latest_battery_info_ = battery_info;
+    has_battery_info_ = available;
+    if (active_app != nullptr)
+    {
+        active_app->updateBatteryInfo(latest_battery_info_, has_battery_info_);
+    }
+}
+
 void Apps::render()
 {
     active_app->render();
@@ -65,6 +76,11 @@ void Apps::setActive(int8_t id)
     else
     {
         active_app = apps[active_id];
+        if (active_app != nullptr)
+        {
+            active_app->updateBatteryInfo(
+                latest_battery_info_, has_battery_info_);
+        }
         render();
     }
 }

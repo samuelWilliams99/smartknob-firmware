@@ -92,6 +92,7 @@ FreeRTOS task and invoking a derived protected `run()` method on the task core.
 | Path | Responsibility |
 | --- | --- |
 | `firmware/src/apps/` | The `App` base class, app registry, menu, demo apps, and concrete Home Assistant/control apps. |
+| `firmware/src/apps/battery/` | Built-in battery-status app with fuel-gauge estimates and LED-ring percentage display. |
 | `firmware/src/display/` | LVGL hardware driver, page manager, display configuration, and LVGL page implementations. |
 | `firmware/src/error_handling_flow/` | Recovery/reset UI and reset-task coordination. |
 | `firmware/src/events/` | Shared application and MQTT/system event structures. |

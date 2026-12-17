@@ -24,6 +24,7 @@ const char APP_SLUG_LIGHT_SWITCH[48] = "light_switch";
 const char APP_SLUG_SWITCH[48] = "switch";
 const char APP_SLUG_STOPWATCH[48] = "stopwatch";
 const char APP_SLUG_SPOTIFY[48] = "spotify";
+const char APP_SLUG_BATTERY[48] = "battery";
 
 enum SharedAppIds : int8_t
 {
@@ -44,6 +45,7 @@ public:
     virtual EntityStateUpdate updateStateFromKnob(PB_SmartKnobState state) { return EntityStateUpdate(); };
     virtual void updateStateFromHASS(MQTTStateUpdate mqtt_state_update) {};
     virtual void updateStateFromSystem(AppState state) {};
+    virtual void updateBatteryInfo(const BatteryInfo &, bool) {};
 
     virtual void handleNavigation(NavigationEvent event) {
         // DO NOTHING BY DEFAULT

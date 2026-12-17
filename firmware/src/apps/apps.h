@@ -17,6 +17,7 @@
 #include "apps/blinds/blinds.h"
 #include "apps/climate/climate.h"
 #include "apps/spotify/spotify.h"
+#include "apps/battery/battery.h"
 
 #include "app_menu.h"
 
@@ -30,6 +31,7 @@ public:
     void clear();
 
     EntityStateUpdate update(AppState state);
+    void updateBatteryInfo(const BatteryInfo &battery_info, bool available);
     void render();
     void setActive(int8_t id);
 
@@ -54,6 +56,8 @@ protected:
     SemaphoreHandle_t app_mutex_;
     std::map<uint8_t, std::shared_ptr<App>> apps;
     std::shared_ptr<Menu> menu = nullptr;
+    BatteryInfo latest_battery_info_ = {};
+    bool has_battery_info_ = false;
 
     int8_t active_id = 0;
 

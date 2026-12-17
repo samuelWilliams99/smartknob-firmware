@@ -36,6 +36,7 @@ void HassApps::sync(cJSON *json_apps)
     SettingsApp *settings_app = new SettingsApp(screen_mutex_);
     settings_app->setOSConfigNotifier(os_config_notifier_);
     add(app_position, settings_app);
+    add(app_position + 1, new BatteryApp(screen_mutex_));
 
     updateMenu();
     setMotorNotifier(motor_notifier);

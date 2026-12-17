@@ -90,6 +90,7 @@ private:
 
     uint16_t brightness = UINT16_MAX;
     BatteryInfo latest_battery_info_ = {50, 0, -1, -1, false};
+    bool has_battery_info_ = false;
 
     uint8_t last_strain_pressed_played_ = VIRTUAL_BUTTON_IDLE;
 
