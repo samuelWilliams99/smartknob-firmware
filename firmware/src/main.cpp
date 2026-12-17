@@ -12,6 +12,7 @@
 #include "network/mqtt_task.h"
 #include "network/spotify/spotify_task.h"
 #include "network/wifi_task.h"
+#include "power_task.h"
 #include "root_task.h"
 #include "sensors/sensors_task.h"
 
@@ -89,6 +90,8 @@ static SensorsTask *sensors_task_p = &sensors_task;
 static ResetTask reset_task(1, config);
 static ResetTask *reset_task_p = &reset_task;
 
+static PowerTask power_task(0);
+
 RootTask root_task(0, &config, motor_task, display_task_p, wifi_task_p,
                    mqtt_task_p, spotify_task_p, led_ring_task_p, sensors_task_p,
                    reset_task_p, adapter_p, serial_protocol_p,
@@ -108,6 +111,12 @@ void initTempSensor()
 
 void setup()
 {
+    // Keep boost power enabled as early as possible during startup.
+#if SK_WIFI
+    power_task.setSharedEventsQueue(wifi_task.getWiFiEventsQueue());
+#endif
+    power_task.begin();
+
     // setup() initializes all shared services and starts FreeRTOS tasks once.
     // The Arduino loop task is deleted at the end because tasks below own
     // the firmware's ongoing execution.

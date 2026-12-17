@@ -286,6 +286,12 @@ void RootTask::run()
                 strcpy(wifi_config.passphrase, wifi_event.body.wifi_sta_connected.passphrase);
                 configuration_->saveWiFiConfiguration(wifi_config);
                 break;
+            case SK_POWER_BUTTON_PRESSED:
+                LOGI("Power button pressed");
+                break;
+            case SK_SHUTDOWN:
+                LOGI("Shutdown requested");
+                break;
 #if SK_MQTT
             case SK_RESET_ERROR:
                 switch (configuration_->getOSConfiguration()->mode)

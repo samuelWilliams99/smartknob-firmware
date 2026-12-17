@@ -25,6 +25,7 @@ flowchart TD
     Sensors["SensorsTask"]
     LEDs["LedRingTask"]
     Reset["ResetTask"]
+    Power["PowerTask<br/>boost + power button"]
     Events[("Shared event queue")]
     MotorNotify["MotorNotifier"]
     Config["Configuration<br/>persistent settings"]
@@ -36,6 +37,7 @@ flowchart TD
     Setup --> Sensors
     Setup --> LEDs
     Setup --> Reset
+    Setup --> Power
 
     Motor -- "knob state queue" --> Root
     Root -- "app state queue" --> Display
@@ -44,6 +46,7 @@ flowchart TD
     Network -. "Wi-Fi, MQTT, Spotify events" .-> Events
     Sensors -. "sensor events" .-> Events
     Reset -. "reset events" .-> Events
+    Power -. "short-press / shutdown events" .-> Events
     Display -. "onboarding / UI events" .-> Events
     Events --> Root
 
@@ -96,6 +99,7 @@ FreeRTOS task and invoking a derived protected `run()` method on the task core.
 | `firmware/src/network/` | Wi-Fi, HTTP, MQTT, and Spotify network tasks and API helpers. |
 | `firmware/src/notify/` | Adapters that deliver motor/configuration/network notifications to UI flows and apps. |
 | `firmware/src/onboarding_flow/` | Wi-Fi, Home Assistant, Spotify, and operating-mode onboarding screens. |
+| `firmware/src/power_task.*` | Boost-converter enable and power-button monitoring, including short-press and shutdown events. |
 | `firmware/src/proto/` | Protobuf serialization, serial protocol framing, CRC helpers, and generated message bindings. |
 | `firmware/src/sensors/` | Strain/weight and proximity sensor sampling and calibration. |
 | `firmware/src/assets/` | Generated LVGL fonts and image declarations. |

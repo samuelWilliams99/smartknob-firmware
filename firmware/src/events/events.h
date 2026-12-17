@@ -187,7 +187,10 @@ enum EventType
     SK_DO_MQTT_SETUP,
     SK_DO_SPOTIFY_SETUP,
 
-    SK_NO_EVENT
+    SK_NO_EVENT,
+
+    SK_POWER_BUTTON_PRESSED,
+    SK_SHUTDOWN
 
 };
 
