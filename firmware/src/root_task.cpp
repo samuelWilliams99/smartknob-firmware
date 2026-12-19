@@ -313,6 +313,10 @@ void RootTask::run()
                 const BatteryInfo &battery_info = wifi_event.body.battery_info;
                 latest_battery_info_ = battery_info;
                 has_battery_info_ = true;
+                if (power_task_ != nullptr)
+                {
+                    power_task_->setBatteryCharging(battery_info.charging);
+                }
 
                 switch (configuration_->getOSConfiguration()->mode)
                 {

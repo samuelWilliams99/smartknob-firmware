@@ -77,6 +77,11 @@ void PowerTask::setSharedEventsQueue(QueueHandle_t shared_events_queue)
     shared_events_queue_ = shared_events_queue;
 }
 
+void PowerTask::setBatteryCharging(bool charging)
+{
+    battery_charging_ = charging;
+}
+
 void PowerTask::requestShutdown()
 {
     TaskHandle_t task_handle = getHandle();
@@ -96,6 +101,14 @@ void PowerTask::performShutdown()
 {
     publishEvent(SK_SHUTDOWN);
     vTaskDelay(pdMS_TO_TICKS(SHUTDOWN_GRACE_MS));
+
+    if (battery_charging_)
+    {
+        // ESP.restart() reboots the MCU without clearing NVS/configuration.
+        LOGI("Battery is charging; rebooting ESP");
+        ESP.restart();
+    }
+
     gpio_set_level(POWER_ENABLE_PIN, 0);
     vTaskDelete(nullptr);
 }

@@ -11,6 +11,7 @@ public:
     explicit PowerTask(const uint8_t task_core);
 
     void setSharedEventsQueue(QueueHandle_t shared_events_queue);
+    void setBatteryCharging(bool charging);
     void requestShutdown();
 
 protected:
@@ -21,4 +22,5 @@ private:
     void performShutdown();
 
     QueueHandle_t shared_events_queue_ = nullptr;
+    volatile bool battery_charging_ = false;
 };
